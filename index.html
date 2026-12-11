@@ -139,15 +139,22 @@
     line-height: 1.35;
     word-break: break-word;
   }
-  .card .desc {
-    font-size: 0.7rem;
-    color: var(--muted);
-    text-align: center;
-  }
   .empty {
     text-align: center;
     color: var(--muted);
     padding: 40px 0;
+  }
+  .search-tip {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+  .group-title {
+    color: var(--accent);
+    font-size: 0.85rem;
+    margin: 16px 0 8px;
+    font-weight: 600;
   }
   footer {
     text-align: center;
@@ -166,14 +173,14 @@
     <h1>Yanyi 导航</h1>
     <p>yanyi.wwxx.uk · 全部书签分类</p>
     <div class="search-box">
-      <input type="search" id="search" placeholder="搜索书签名称或链接…" autocomplete="off">
+      <input type="search" id="search" placeholder="全局搜索书签名称或链接…" autocomplete="off">
     </div>
   </header>
 
   <div class="tabs" id="tabs"></div>
   <div id="panels"></div>
 
-  <footer>图标自动识别 · 本地搜索 · 纯静态单文件</footer>
+  <footer>图标自动识别 · 全局搜索 · 纯静态单文件</footer>
 </div>
 
 <script>
@@ -466,13 +473,14 @@ function getDomain(url) {
   try {
     if (url.startsWith('chrome://') || url.startsWith('chrome-extension://')) return null;
     return new URL(url).hostname;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 function faviconUrl(url) {
   const domain = getDomain(url);
   if (!domain) return null;
-  // Google Favicon 服务，自动识别
   return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
 }
 
@@ -486,8 +494,8 @@ function createCard(item) {
   a.href = item.u;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
-  a.dataset.title = item.t.toLowerCase();
-  a.dataset.url = item.u.toLowerCase();
+  a.dataset.title = (item.t || '').toLowerCase();
+  a.dataset.url = (item.u || '').toLowerCase();
 
   const iconUrl = faviconUrl(item.u);
   if (iconUrl) {
@@ -544,43 +552,96 @@ function render() {
 }
 
 function switchTab(cat) {
+  // 切换分类时清空搜索
+  document.getElementById('search').value = '';
+  const old = document.getElementById('search-results');
+  if (old) old.remove();
+
   document.querySelectorAll('.tab').forEach(t => {
     t.classList.toggle('active', t.dataset.cat === cat);
   });
   document.querySelectorAll('.panel').forEach(p => {
     p.classList.toggle('active', p.id === 'panel-' + cat);
+    p.style.display = '';
   });
-  // 切换分类时清空搜索或保持过滤
-  filterCards(document.getElementById('search').value);
 }
 
-function filterCards(q) {
+function globalSearch(q) {
   q = (q || '').trim().toLowerCase();
-  const activePanel = document.querySelector('.panel.active');
-  if (!activePanel) return;
-  let visible = 0;
-  activePanel.querySelectorAll('.card').forEach(card => {
-    const match = !q ||
-      card.dataset.title.includes(q) ||
-      card.dataset.url.includes(q);
-    card.style.display = match ? '' : 'none';
-    if (match) visible++;
-  });
-  let empty = activePanel.querySelector('.empty');
-  if (visible === 0) {
-    if (!empty) {
-      empty = document.createElement('div');
-      empty.className = 'empty';
-      empty.textContent = '没有匹配的书签';
-      activePanel.appendChild(empty);
+  const panelsEl = document.getElementById('panels');
+  const old = document.getElementById('search-results');
+  if (old) old.remove();
+
+  // 空搜索：恢复普通 Tab 视图
+  if (!q) {
+    document.querySelectorAll('.panel').forEach(p => {
+      p.style.display = '';
+    });
+    const activeTab = document.querySelector('.tab.active');
+    if (activeTab) {
+      document.querySelectorAll('.panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'panel-' + activeTab.dataset.cat);
+      });
     }
-  } else if (empty) {
-    empty.remove();
+    return;
   }
+
+  // 有搜索词：隐藏所有分类面板，显示全局结果
+  document.querySelectorAll('.panel').forEach(p => {
+    p.classList.remove('active');
+    p.style.display = 'none';
+  });
+
+  const matched = [];
+  Object.keys(data).forEach(cat => {
+    data[cat].forEach(item => {
+      if (
+        (item.t || '').toLowerCase().includes(q) ||
+        (item.u || '').toLowerCase().includes(q)
+      ) {
+        matched.push({ ...item, cat });
+      }
+    });
+  });
+
+  const resultPanel = document.createElement('div');
+  resultPanel.id = 'search-results';
+  resultPanel.className = 'panel active';
+  resultPanel.style.display = 'block';
+
+  if (matched.length === 0) {
+    resultPanel.innerHTML = '<div class="empty">没有找到匹配的书签</div>';
+  } else {
+    const tip = document.createElement('div');
+    tip.className = 'search-tip';
+    tip.textContent = `全局搜索：找到 ${matched.length} 个结果`;
+    resultPanel.appendChild(tip);
+
+    // 按分类分组
+    const byCat = {};
+    matched.forEach(m => {
+      if (!byCat[m.cat]) byCat[m.cat] = [];
+      byCat[m.cat].push(m);
+    });
+
+    Object.keys(byCat).forEach(cat => {
+      const h = document.createElement('div');
+      h.className = 'group-title';
+      h.textContent = `${cat} (${byCat[cat].length})`;
+      resultPanel.appendChild(h);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      byCat[cat].forEach(item => grid.appendChild(createCard(item)));
+      resultPanel.appendChild(grid);
+    });
+  }
+
+  panelsEl.appendChild(resultPanel);
 }
 
 document.getElementById('search').addEventListener('input', e => {
-  filterCards(e.target.value);
+  globalSearch(e.target.value);
 });
 
 render();
