@@ -1,243 +1,589 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yanyi 导航</title>
-  <style>
-    :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --border: #2a2f3a;
-      --text: #e8eaed;
-      --muted: #9aa0a6;
-      --accent: #6ea8fe;
-      --accent2: #8b5cf6;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: radial-gradient(1200px 600px at 10% -10%, #1a2332 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 24px 16px 48px;
-    }
-    .container { max-width: 1100px; margin: 0 auto; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 16px;
-      align-items: center; justify-content: space-between;
-      margin-bottom: 24px;
-    }
-    h1 {
-      font-size: 1.6rem; font-weight: 700;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .search {
-      flex: 1; min-width: 220px; max-width: 360px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 14px; color: var(--text);
-      outline: none;
-    }
-    .search:focus { border-color: var(--accent); }
-    .tabs {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 20px;
-    }
-    .tab {
-      background: var(--card); border: 1px solid var(--border);
-      color: var(--muted); border-radius: 999px;
-      padding: 8px 14px; cursor: pointer; font-size: 0.92rem;
-      transition: .15s ease;
-    }
-    .tab:hover { color: var(--text); border-color: #3d4452; }
-    .tab.active {
-      color: #0b1020; background: linear-gradient(90deg, var(--accent), #7dd3fc);
-      border-color: transparent; font-weight: 600;
-    }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    a.card {
-      display: block; text-decoration: none; color: inherit;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 16px;
-      transition: .15s ease;
-    }
-    a.card:hover {
-      transform: translateY(-2px);
-      border-color: #4b5568;
-      box-shadow: 0 8px 24px rgba(0,0,0,.25);
-    }
-    .title { font-size: 0.98rem; font-weight: 600; margin-bottom: 4px; }
-    .desc { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
-    footer {
-      margin-top: 36px; text-align: center; color: var(--muted); font-size: 0.85rem;
-    }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yanyi 导航 · yanyi.wwxx.uk</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #1a1d24;
+    --card-hover: #232733;
+    --text: #e8eaed;
+    --muted: #9aa0a6;
+    --accent: #7aa2ff;
+    --border: #2a2f3a;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(ellipse at top, #1a2030 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  header p {
+    color: var(--muted);
+    margin-top: 6px;
+    font-size: 0.9rem;
+  }
+  .search-box {
+    margin: 20px auto 0;
+    max-width: 420px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 12px 16px 12px 42px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box::before {
+    content: "🔍";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 24px 0 20px;
+  }
+  .tab {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: all .2s;
+  }
+  .tab:hover { color: var(--text); border-color: #3a4150; }
+  .tab.active {
+    background: var(--accent);
+    color: #0f1115;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: transform .15s, background .15s, border-color .15s;
+    min-height: 110px;
+  }
+  .card:hover {
+    background: var(--card-hover);
+    border-color: #3d4555;
+    transform: translateY(-3px);
+  }
+  .card img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    object-fit: contain;
+    background: #fff1;
+  }
+  .card .fallback {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3a4560, #2a3348);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #c5d0e8;
+  }
+  .card .title {
+    font-size: 0.82rem;
+    text-align: center;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .card .desc {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 0;
+  }
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  }
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Yanyi 导航</h1>
-      <input class="search" id="search" type="search" placeholder="搜索书签..." />
-    </header>
+<div class="wrap">
+  <header>
+    <h1>Yanyi 导航</h1>
+    <p>yanyi.wwxx.uk · 全部书签分类</p>
+    <div class="search-box">
+      <input type="search" id="search" placeholder="搜索书签名称或链接…" autocomplete="off">
+    </div>
+  </header>
 
-    <div class="tabs" id="tabs"></div>
-    <div id="panels"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
 
-    <footer>自定义导航 · 可直接部署到 GitHub Pages</footer>
-  </div>
+  <footer>图标自动识别 · 本地搜索 · 纯静态单文件</footer>
+</div>
 
-  <script>
-    // ========== 在这里维护你的书签 ==========
-    const data = {
-      "常用": [
-        { t: "网易云音乐", u: "https://music.163.com/", d: "音乐" },
-        { t: "Twitter / X", u: "https://twitter.com/home", d: "社交" },
-        { t: "Facebook", u: "https://www.facebook.com/", d: "社交" },
-        { t: "Instagram", u: "https://www.instagram.com/", d: "社交" },
-        { t: "Bilibili", u: "https://www.bilibili.com/", d: "视频" },
-        { t: "GitHub", u: "https://github.com/", d: "代码托管" },
-        { t: "坚果云", u: "https://www.jianguoyun.com/#/", d: "云盘" },
-        { t: "蓝奏云", u: "https://up.woozooo.com/", d: "网盘" },
-        { t: "123云盘", u: "https://www.123pan.com/", d: "网盘" },
-        { t: "DuckDuckGo", u: "https://duckduckgo.com/", d: "搜索" },
-        { t: "QQ邮箱", u: "https://mail.qq.com/", d: "邮箱" },
-        { t: "抖音", u: "https://www.douyin.com/discover", d: "短视频" }
-      ],
-      "翻墙": [
-        { t: "长风分享", u: "https://www.cfmem.com/search/label/free", d: "免费节点" },
-        { t: "NodeFree", u: "https://nodefree.org/t/vmess", d: "VMess节点" },
-        { t: "米贝分享", u: "https://www.mibei77.com/", d: "每日节点" },
-        { t: "1.1.1.1", u: "https://one.one.one.one/zh-Hans/", d: "Cloudflare WARP" },
-        { t: "免费配置合集", u: "https://hidashimora.github.io/free-vpn-anti-rkn/", d: "配置分享" },
-        { t: "VPN仓库", u: "https://github.com/yueyeheimang/vpn", d: "GitHub资源" },
-        { t: "华润赢", u: "https://huarun.win/", d: "翻墙应用与协议" }
-      ],
-      "AI工具": [
-        { t: "Manus", u: "https://manus.im/app", d: "AI 应用" },
-        { t: "VibeX", u: "https://vibex.runninghub.cn/", d: "一句话生成" },
-        { t: "Arena", u: "https://arena.ai/", d: "模型竞技场" },
-        { t: "Venice AI", u: "https://venice.ai/chat/agent", d: "隐私 AI" },
-        { t: "There's An AI For That", u: "https://theresanaiforthat.com/", d: "AI导航" },
-        { t: "免费无审查模型", u: "https://uncensored-ai-free.pages.dev/", d: "模型列表" },
-        { t: "HackLLM", u: "https://www.hackllm.biz/freellm", d: "免费 LLM" },
-        { t: "Imagifly", u: "https://imagifly.net/zh", d: "AI 生图/视频" },
-        { t: "Raphael AI", u: "https://raphael.app/zh", d: "免费生图" },
-        { t: "AI 千里目", u: "https://aifreenav.pages.dev/", d: "AI导航" },
-        { t: "Today AI", u: "https://today.ai/today", d: "AI 日报" },
-        { t: "ConvertHub", u: "https://converthub.com/", d: "文件转换" }
-      ],
-      "影视娱乐": [
-        { t: "ZIP0 影视", u: "https://zip0.com/", d: "在线影视搜索" },
-        { t: "海阔/新方圆", u: "https://haikuo.lanzouq.com/u/GoldRiver", d: "资源" },
-        { t: "怀旧游戏厅", u: "https://ucg999.com/zh-CN/PRO", d: "FC/GBA 在线" },
-        { t: "红色警戒2网页版", u: "https://ra2.games/", d: "即时战略" },
-        { t: "红色井界", u: "https://www.ra2web.com/", d: "红警网页" },
-        { t: "TvBox 资源", u: "https://zoo.ink/tvbox.html", d: "接口合集" },
-        { t: "FMHY", u: "https://fmhy.net/", d: "免费资源导航" },
-        { t: "泡椒音乐", u: "https://pjmp3.de/", d: "音乐" },
-        { t: "1Music", u: "https://1music.cc/zh-CN", d: "无损下载" },
-        { t: "无损音乐", u: "https://flac.music.hi.cn/", d: "FLAC" }
-      ],
-      "学习SEO": [
-        { t: "谷歌SEO入门", u: "https://zhuanlan.zhihu.com/p/391844443", d: "70个技巧" },
-        { t: "鸭老师SEO", u: "https://www.ylsseo.com/google-seo/", d: "系统教程" },
-        { t: "如何做好谷歌SEO", u: "https://kiwimore.com/google-seo-way/", d: "实战" },
-        { t: "Ahrefs教程", u: "https://www.yundianseo.com/ahrefs/", d: "工具" },
-        { t: "AlsoAsked", u: "https://alsoasked.com/", d: "关键词问题" },
-        { t: "AnswerThePublic", u: "https://answerthepublic.com/", d: "内容灵感" },
-        { t: "Keyword Sheeter", u: "https://keywordsheeter.com/", d: "关键词" },
-        { t: "HTML+CSS教程", u: "https://www.bilibili.com/video/BV1p84y1P7Z5/", d: "前端入门" },
-        { t: "在线HTML运行", u: "https://html.kutool.com/", d: "IDE" },
-        { t: "GTM基础教程", u: "https://xn--5hq58jg23b.com/google-tag-manager%E5%AE%89%E8%A3%85%E9%83%A8%E7%BD%B2%E5%9F%BA%E7%A1%80%E6%95%99%E7%A8%8B/", d: "标签管理" }
-      ],
-      "赚钱工作": [
-        { t: "Shopify DE", u: "https://admin.shopify.com/store/em-smart-de-official/", d: "店铺后台" },
-        { t: "Shopify US", u: "https://admin.shopify.com/store/d31498-4/", d: "店铺后台" },
-        { t: "Shopify EU", u: "https://admin.shopify.com/store/em-smart-eu/", d: "店铺后台" },
-        { t: "Shopify UK", u: "https://admin.shopify.com/store/em-smart-uk-official/", d: "店铺后台" },
-        { t: "PayPal", u: "https://www.paypal.com/myaccount/summary", d: "收款" },
-        { t: "Payoneer", u: "https://myaccount.payoneer.com/ma/settings", d: "收款" },
-        { t: "领动 Leadong", u: "https://www.leadongshop.com/login.html", d: "独立站" },
-        { t: "宝塔面板论坛", u: "https://www.bt.cn/bbs/portal.php", d: "服务器" },
-        { t: "EM社区", u: "https://community.em-smart.com/", d: "社区" },
-        { t: "Discourse", u: "https://discussion.em-smart.com/", d: "论坛" },
-        { t: "Supabase", u: "https://supabase.com/dashboard/org/mvnlzfbvhieybyzkuggz", d: "后端" },
-        { t: "Figma 独立站", u: "https://www.figma.com/", d: "设计" }
-      ],
-      "开发工具": [
-        { t: "GitHub", u: "https://github.com/", d: "代码" },
-        { t: "Puter Office", u: "https://office.puter.com/zh/", d: "在线办公" },
-        { t: "网页版 PS", u: "https://ps.puter.com/", d: "修图" },
-        { t: "iLovePDF", u: "https://www.ilovepdf.com/zh-cn", d: "PDF工具" },
-        { t: "PDFuck", u: "https://pdfuck.com/zh", d: "PDF在线" },
-        { t: "Quicker", u: "https://getquicker.net/", d: "效率工具" },
-        { t: "网络记事本", u: "http://www.xnote.cn/", d: "便签" },
-        { t: "时间计算器", u: "https://shijianjisuanqi.3gifs.com/", d: "工具" },
-        { t: "测速网", u: "https://www.speedtest.im/", d: "网速" },
-        { t: "网页安卓模拟器", u: "https://wasmdroid.dev/", d: "模拟器" }
-      ],
-      "Chrome扩展": [
-        { t: "AdBlock", u: "https://chrome.google.com/webstore/detail/adblock/gighmmpiobklfepjocnamgkkbiglidom", d: "广告屏蔽" },
-        { t: "Proxy SwitchySharp", u: "https://chrome.google.com/webstore/detail/proxy-switchysharp/dpplabbmogkhghncfbfdeeokoefdjegm", d: "代理切换" },
-        { t: "Tampermonkey", u: "https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo", d: "脚本管理" },
-        { t: "Speed Dial FVD", u: "https://chrome.google.com/webstore/detail/speed-dial-fvd-new-tab-pa/llaficoajjainaijghjlofdfmbjpebpa", d: "新标签页" },
-        { t: "超级拖曳", u: "https://chrome.google.com/webstore/detail/drag-and-go/jaikcnhlohebodlpkmjepipngegjbfpg", d: "手势/拖拽" },
-        { t: "Chrome 应用商店", u: "https://chromewebstore.google.com/", d: "扩展市场" }
-      ]
+<script>
+const data = {
+  "常用": [
+    { t: "网易云音乐", u: "https://music.163.com/" },
+    { t: "GitHub", u: "https://github.com/" },
+    { t: "Quicker", u: "https://getquicker.net/" },
+    { t: "iLovePDF", u: "https://www.ilovepdf.com/zh-cn" },
+    { t: "坚果云", u: "https://www.jianguoyun.com/#/" },
+    { t: "123云盘", u: "https://www.123pan.com/" },
+    { t: "蓝奏云", u: "https://up.woozooo.com/account.php?action=login&ref=/mydisk.php" },
+    { t: "QQ邮箱", u: "https://mail.qq.com/" },
+    { t: "DuckDuckGo", u: "https://duckduckgo.com/" },
+    { t: "一键测速", u: "https://www.speedtest.im/" },
+    { t: "html在线运行", u: "https://html.kutool.com/" },
+    { t: "PDFuck", u: "https://pdfuck.com/zh" },
+    { t: "时间计算器", u: "https://shijianjisuanqi.3gifs.com/" },
+    { t: "网络记事本", u: "http://www.xnote.cn/" },
+    { t: "有道云笔记", u: "https://note.youdao.com/web/#/file/recent" },
+    { t: "YouDoc Note", u: "https://note-private-5tc.pages.dev/" },
+    { t: "Puter Office", u: "https://office.puter.com/zh/" },
+    { t: "免费网页PS", u: "https://ps.puter.com/" },
+    { t: "I排版", u: "https://i.seoserp.cn/" },
+    { t: "文字排版", u: "https://paiban.gaodun.com/" },
+    { t: "微信对话生成器", u: "https://www.wsjtxia.com/" },
+    { t: "公章生成器", u: "https://ainitu.com/" },
+    { t: "RGB转16进制", u: "https://www.jyshare.com/front-end/55/" },
+    { t: "精选简历模板", u: "https://www.51386.com/" },
+    { t: "网友最佳软件夯榜", u: "https://hapnext.cn/hang.php" },
+    { t: "APKCombo", u: "https://apkcombo.com/zh/" },
+    { t: "FMHY", u: "https://fmhy.net/" }
+  ],
+  "翻墙代理": [
+    { t: "yueyeheimang/VPN", u: "https://github.com/yueyeheimang/vpn" },
+    { t: "长风分享", u: "https://www.cfmem.com/search/label/free" },
+    { t: "NodeFree vmess", u: "https://nodefree.org/t/vmess" },
+    { t: "米贝分享", u: "https://www.mibei77.com/" },
+    { t: "华润赢", u: "https://huarun.win/" },
+    { t: "1.1.1.1", u: "https://one.one.one.one/zh-Hans/" },
+    { t: "免费配置", u: "https://hidashimora.github.io/free-vpn-anti-rkn/" },
+    { t: "独角鲸云", u: "https://dash.fuckip.me/" },
+    { t: "面板 142.91", u: "http://142.91.102.176:12026/my-panel-7f3k9x/panel/" },
+    { t: "Kitty VPN", u: "https://kitty.sb/#/shop" },
+    { t: "Cheapest VPS", u: "https://cheapest-vps.com/" },
+    { t: "FlowerCloud", u: "https://api-flowercloud.com/clientarea.php" },
+    { t: "Saily eSIM", u: "https://saily.com/zh/" },
+    { t: "X based China", u: "https://pluto0x0.github.io/X_based_china/" }
+  ],
+  "社交社区": [
+    { t: "Twitter / X", u: "https://twitter.com/home" },
+    { t: "Facebook", u: "https://www.facebook.com/" },
+    { t: "Instagram", u: "https://www.instagram.com/" },
+    { t: "Threads", u: "https://www.threads.com/" },
+    { t: "微博", u: "https://weibo.com/" },
+    { t: "抖音", u: "https://www.douyin.com/discover" },
+    { t: "小红书", u: "https://www.xiaohongshu.com/explore" },
+    { t: "Reddit", u: "https://www.reddit.com/" },
+    { t: "Quora", u: "https://www.quora.com/" },
+    { t: "爱好论坛", u: "https://www.aihao.cc/forum.php" },
+    { t: "吾爱破解", u: "https://www.52pojie.cn/" },
+    { t: "TG群组搜索", u: "https://cse.google.com/cse?cx=004805129374225513871:p0lhfo0g3hg" },
+    { t: "李老师搜索", u: "https://bad.news/search/t-all/q-user:whyyoutouzhele" },
+    { t: "女菩萨画廊", u: "https://nv-pu-sa.pages.dev/" },
+    { t: "贴吧-反恐精英OL", u: "https://tieba.baidu.com/f?kw=%E5%8F%8D%E6%81%90%E7%B2%BE%E8%8B%B1ol&ie=utf-8" },
+    { t: "贴吧-中国人口", u: "https://tieba.baidu.com/f?kw=%E4%B8%AD%E5%9B%BD%E4%BA%BA%E5%8F%A3&ie=utf-8" },
+    { t: "贴吧-手机反恐", u: "https://tieba.baidu.com/f?kw=%E6%89%8B%E6%9C%BA%E5%8F%8D%E6%81%90%E7%89%B9%E5%88%AB%E8%A1%8C%E5%8A%A8&ie=utf-8" },
+    { t: "贴吧-孤独战机", u: "https://tieba.baidu.com/f?kw=%E5%AD%A4%E7%8B%AC%E6%88%98%E6%9C%BA&ie=utf-8" },
+    { t: "贴吧-中国房价", u: "https://tieba.baidu.com/f?kw=%E4%B8%AD%E5%9B%BD%E6%88%BF%E4%BB%B7&ie=utf-8" },
+    { t: "贴吧-手机", u: "https://tieba.baidu.com/f?kw=%E6%89%8B%E6%9C%BA&ie=utf-8" }
+  ],
+  "影视音乐": [
+    { t: "网易云音乐", u: "https://music.163.com/" },
+    { t: "ZIP0 影视", u: "https://zip0.com/" },
+    { t: "海阔视界资源", u: "https://haikuo.lanzouq.com/u/GoldRiver" },
+    { t: "TvBox资源", u: "https://zoo.ink/tvbox.html" },
+    { t: "FMHY", u: "https://fmhy.net/" },
+    { t: "怀旧游戏厅", u: "https://ucg999.com/zh-CN/PRO" },
+    { t: "红色警戒2网页版", u: "https://ra2.games/" },
+    { t: "红色井界", u: "https://www.ra2web.com/" },
+    { t: "52模拟器", u: "http://java.52emu.cn/?nsort=5" },
+    { t: "h5游戏中心", u: "http://open2573.open.7724.com/" },
+    { t: "多端看短剧", u: "https://github.com/Sxuan-Coder/open-apex-drama/releases/tag/v1.8.2" },
+    { t: "可可影视APP", u: "https://vedl.lxapp3.shop/kkdy/01/dl.html?cId=d18582" },
+    { t: "黄国短剧", u: "https://github.com/Minireel/HGhub" },
+    { t: "泡椒音乐", u: "https://pjmp3.de/" },
+    { t: "1Music", u: "https://1music.cc/zh-CN" },
+    { t: "无损音乐下载", u: "https://flac.music.hi.cn/" },
+    { t: "Radio Garden", u: "https://radio.garden/visit/moscow/MQfEnBji" },
+    { t: "Famelack TV", u: "https://famelack.com/dz" },
+    { t: "Vocal Remover", u: "https://soundtools.io/vocal-remover/" },
+    { t: "在线钢琴", u: "https://gangqin.bmcx.com/" },
+    { t: "Gameplay Atlas", u: "https://gameplayatlas.loopyhop.com/?system=farming" },
+    { t: "GAT6", u: "https://dzyai.online/games/tideline/" },
+    { t: "B站蔬菜切法", u: "https://www.bilibili.com/video/BV1p34y1j7UV/" }
+  ],
+  "成人": [
+    { t: "51K看片", u: "https://ab.by001.xyz/" },
+    { t: "51K看片2", u: "https://ab.51k01.xyz/" },
+    { t: "HGame 18", u: "https://zh.hgame18.com/" },
+    { t: "For Her Tube", u: "https://www.forhertube.com/zh/" },
+    { t: "beautiful agony", u: "https://beautifulagony.com/public/main.php" },
+    { t: "X成人站推荐", u: "https://x.com/LoveDancerkgiq/status/2117023937481887818" },
+    { t: "NSFW AI导航", u: "https://paipiange.github.io/uncensored-nsfw-ai-zh/#list" },
+    { t: "免费无审查模型", u: "https://uncensored-ai-free.pages.dev/" },
+    { t: "OpenVibes", u: "https://openvibes.si/uncensored-ai" },
+    { t: "aimux.xyz", u: "https://aimux.xyz/" }
+  ],
+  "AI工具": [
+    { t: "Manus", u: "https://manus.im/app" },
+    { t: "VibeX", u: "https://vibex.runninghub.cn/" },
+    { t: "AI千里目", u: "https://aifreenav.pages.dev/" },
+    { t: "flatkey", u: "https://console.flatkey.ai/playground" },
+    { t: "Arena", u: "https://arena.ai/" },
+    { t: "BAI", u: "https://chat.b.ai/" },
+    { t: "Today AI", u: "https://today.ai/today" },
+    { t: "Hark", u: "https://hark.com/chat" },
+    { t: "书生端砚", u: "https://discovery.intern-ai.org.cn/chat" },
+    { t: "Muse注册方法", u: "https://forum.naixi.net/forum.php?mod=viewthread&tid=15791" },
+    { t: "InstaBox", u: "https://instabox.sh/" },
+    { t: "BeatAPI", u: "https://beatapi.io/" },
+    { t: "Radeon Cloud", u: "https://developer.amd.com.cn/radeon/tokenfactory" },
+    { t: "CrowLLM", u: "https://crowllm.com/sign-up" },
+    { t: "Hashneuron", u: "https://hashneuron.space/" },
+    { t: "dsh-free-model", u: "https://github.com/Ebony-Vinyl/dsh-our-free-model" },
+    { t: "There's An AI", u: "https://theresanaiforthat.com/" },
+    { t: "HackLLM", u: "https://www.hackllm.biz/freellm" },
+    { t: "Imagifly", u: "https://imagifly.net/zh" },
+    { t: "ConvertHub", u: "https://converthub.com/" },
+    { t: "Venice", u: "https://venice.ai/chat/agent" },
+    { t: "Pillowfort", u: "https://labs.google.com/pillowfort/" },
+    { t: "CCode Free", u: "https://ccode.si/docs/plans/free-plan" },
+    { t: "Raphael AI", u: "https://raphael.app/zh" },
+    { t: "BetterOPC", u: "https://betteropc.com/" },
+    { t: "HotAiFree", u: "https://www.hotaifree.com/" },
+    { t: "MoneyPrinterTurbo", u: "https://github.com/harry0703/MoneyPrinterTurbo" },
+    { t: "oh-my-ppt", u: "https://github.com/arcsin1/oh-my-ppt" },
+    { t: "gif-factory", u: "https://github.com/WoYun520/gif-factory" }
+  ],
+  "学习SEO": [
+    { t: "郑大远程教育", u: "http://ols.v.zzu.edu.cn/xsd/#/login" },
+    { t: "Ahrefs教程", u: "https://www.yundianseo.com/ahrefs/" },
+    { t: "谷歌SEO入门", u: "https://zhuanlan.zhihu.com/p/391844443" },
+    { t: "GTM教程", u: "https://xn--5hq58jg23b.com/google-tag-manager%E5%AE%89%E8%A3%85%E9%83%A8%E7%BD%B2%E5%9F%BA%E7%A1%80%E6%95%99%E7%A8%8B/" },
+    { t: "如何做好谷歌SEO", u: "https://kiwimore.com/google-seo-way/" },
+    { t: "鸭老师SEO", u: "https://www.ylsseo.com/google-seo/" },
+    { t: "2025 SEO指南", u: "https://www.seozzr.com/blog/seo-optimization-tips/" },
+    { t: "谷歌SEO工具大全", u: "https://www.yundianseo.com/seo-tools/" },
+    { t: "AlsoAsked", u: "https://alsoasked.com/" },
+    { t: "Soovle", u: "https://www.seo.com/soovle/" },
+    { t: "Keywordtool", u: "https://keywordtool.io/" },
+    { t: "AnswerThePublic", u: "https://answerthepublic.com/" },
+    { t: "Keyword Sheeter", u: "https://keywordsheeter.com/" },
+    { t: "创意标题生成", u: "https://www.ryrob.com/blog-title-generator/" },
+    { t: "第一试卷网", u: "https://www.shijuan1.com/" },
+    { t: "HTML+CSS教程", u: "https://www.bilibili.com/video/BV1p84y1j7UV/" },
+    { t: "WeduLab", u: "https://wedulab.com/" },
+    { t: "PRNEWS.IO", u: "https://prnews.io/" },
+    { t: "Medium木AK47", u: "https://medium.com/@wang82452/introduction-to-the-assembly-steps-of-3d-simulated-wooden-ak47-301af3fa43ef" },
+    { t: "知乎轻微违法", u: "https://www.zhihu.com/question/66426315" },
+    { t: "蓝印RPA", u: "https://zhuanlan.zhihu.com/p/663383948" },
+    { t: "XML Sitemap", u: "https://www.xml-sitemaps.com/" },
+    { t: "死链检测", u: "https://www.drlinkcheck.com/" }
+  ],
+  "赚钱工作": [
+    { t: "360建筑挂靠", u: "https://www.360gkw.cc/" },
+    { t: "中文数据库", u: "http://www.xue338.com/e/action/ListInfo/?classid=61" },
+    { t: "知网", u: "http://www.060193.top/e/action/ListInfo/?classid=62" },
+    { t: "源仓库", u: "https://yckceo.vip/" },
+    { t: "凌鸟宝塔", u: "https://106.12.161.195:29582/97415c2f" },
+    { t: "BT面板", u: "https://60.247.149.134:8887/btwest" },
+    { t: "Payoneer", u: "https://myaccount.payoneer.com/ma/settings" },
+    { t: "PayPal", u: "https://www.paypal.com/myaccount/summary" },
+    { t: "领动登录", u: "https://www.leadongshop.com/login.html" },
+    { t: "EM社区后台", u: "https://console.em-smart.com/#/dashboard/basic" },
+    { t: "support后台", u: "https://supportcms.em-smart.com/admin" },
+    { t: "Discourse", u: "https://discussion.em-smart.com/" },
+    { t: "社区", u: "https://community.em-smart.com/" },
+    { t: "Yuki Clinic", u: "https://www.yukiclinic.co.uk/clinic-talk" },
+    { t: "Shopify DE", u: "https://admin.shopify.com/store/em-smart-de-official/" },
+    { t: "Shopify US", u: "https://admin.shopify.com/store/d31498-4/" },
+    { t: "Shopify EU", u: "https://admin.shopify.com/store/em-smart-eu/" },
+    { t: "Shopify UK", u: "https://admin.shopify.com/store/em-smart-uk-official/" },
+    { t: "Supabase", u: "https://supabase.com/dashboard/" },
+    { t: "Figma", u: "https://www.figma.com/" },
+    { t: "外贸侠", u: "https://www.waimaoxia.net/dashboard" },
+    { t: "纷享销客", u: "https://www.fxiaoke.com/" },
+    { t: "金蝶云星空", u: "http://8.130.68.167:9000/" },
+    { t: "河南建筑市场", u: "http://222.143.32.85:9003/index" },
+    { t: "OnlineSIM", u: "https://onlinesim.io/zh/free_numbers/colombia" },
+    { t: "Ruby Pumpkin", u: "https://www.rubypumpkin.com/en" },
+    { t: "DataAnnotation", u: "https://www.dataannotation.tech/job-board/chinese-expert" },
+    { t: "数据统计kdocs", u: "https://www.kdocs.cn/l/caxEJnqgChbG" },
+    { t: "EM-Smart Wiki", u: "https://wiki.em-smart.com/en/home" },
+    { t: "阿里云登录", u: "https://account.aliyun.com/login/login.htm" },
+    { t: "宝塔论坛", u: "https://www.bt.cn/bbs/portal.php" },
+    { t: "西部数码", u: "https://www.west.cn/" }
+  ],
+  "云盘笔记": [
+    { t: "超星云盘", u: "https://pan-yz.chaoxing.com/" },
+    { t: "坚果云", u: "https://www.jianguoyun.com/#/" },
+    { t: "蓝奏云", u: "https://up.woozooo.com/account.php?action=login&ref=/mydisk.php" },
+    { t: "123云盘", u: "https://www.123pan.com/" },
+    { t: "个人网盘", u: "http://106.12.161.195/#desktop" },
+    { t: "有道云笔记", u: "https://note.youdao.com/web/#/file/recent" },
+    { t: "YouDoc Note", u: "https://note-private-5tc.pages.dev/" },
+    { t: "网络记事本", u: "http://www.xnote.cn/" }
+  ],
+  "开发工具": [
+    { t: "GitHub", u: "https://github.com/" },
+    { t: "omniget", u: "https://github.com/OpenSelena/omniget" },
+    { t: "虚拟苹果手机", u: "https://github.com/atomsprout/vphone-windows" },
+    { t: "apkstart", u: "https://github.com/RoutineMiku/apkstart" },
+    { t: "网页安卓模拟器", u: "https://wasmdroid.dev/" },
+    { t: "网页版激活器", u: "https://stopapp.https.gs/webadb.html" },
+    { t: "VMware17下载", u: "https://www.32r.com/soft/65795.html" },
+    { t: "U盘主控查询", u: "http://www.linux-usb.org/usb.ids" },
+    { t: "斯凯Mrp软件", u: "http://sohehe4.ys168.com/" }
+  ],
+  "Chrome扩展": [
+    { t: "AdBlock", u: "https://chrome.google.com/webstore/detail/adblock/gighmmpiobklfepjocnamgkkbiglidom" },
+    { t: "Proxy SwitchySharp", u: "https://chrome.google.com/webstore/detail/proxy-switchysharp/dpplabbmogkhghncfbfdeeokoefdjegm" },
+    { t: "Speed Dial FVD", u: "https://chrome.google.com/webstore/detail/speed-dial-fvd-new-tab-pa/llaficoajjainaijghjlofdfmbjpebpa" },
+    { t: "Tampermonkey", u: "https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" },
+    { t: "超级拖曳", u: "https://chrome.google.com/webstore/detail/drag-and-go/jaikcnhlohebodlpkmjepipngegjbfpg" },
+    { t: "YouTube Center", u: "https://github.com/YePpHa/YouTubeCenter/wiki" },
+    { t: "savefrom下载", u: "http://en.savefrom.net/user.php" },
+    { t: "Download YT MP4", u: "https://github.com/gantt/downloadyoutube" },
+    { t: "Stylist", u: "https://chrome.google.com/webstore/detail/stylist/pabfempgigicdjjlccdgnbmeggkbjdhd" },
+    { t: "HD for YouTube", u: "https://chrome.google.com/webstore/detail/hd-for-youtube/akjbfncbadcmnkopckegnmjgihagponf" },
+    { t: "Xmarks", u: "https://chrome.google.com/webstore/detail/xmarks-bookmark-sync/ajpgkpeckebdhofmmjfgcjjiiejpodla" },
+    { t: "印象笔记剪藏", u: "https://chrome.google.com/webstore/detail/evernote-web-clipper/pioclpoplcdbaefihamjohnefbikjilc" },
+    { t: "Flag for Chrome", u: "https://chrome.google.com/webstore/detail/flag-for-chrome/dbpojpfdiliekbbiplijcphappgcgjfn" },
+    { t: "Tampermonkey官网", u: "http://tampermonkey.net/" },
+    { t: "YT Download脚本", u: "https://userscripts.org/scripts/show/62634" },
+    { t: "HTML5 Video YT", u: "https://chrome.google.com/webstore/detail/html5-video-for-youtube/dolajcekhnohkpncmhgledbmndjpblei" },
+    { t: "Google Real Link", u: "https://userscripts.org/scripts/show/125473" },
+    { t: "Dashlane", u: "https://www.dashlane.com/" },
+    { t: "Dashlane扩展", u: "https://chrome.google.com/webstore/detail/dashlane/jmpplnklgealmmnncbdpehifojcfomaf" },
+    { t: "LastPass", u: "https://chrome.google.com/webstore/detail/lastpass-free-password-ma/hdokiejnpimakedhajhdlcegeplioahd" },
+    { t: "PasswordBox", u: "https://chrome.google.com/webstore/detail/passwordbox-free-password/dljbcjbfojhlfhgenhepllagfecdpchb" },
+    { t: "1Password", u: "https://chrome.google.com/webstore/detail/1password-password-manage/aomjjhallfgjeglblehebfpbcfeobpgk" },
+    { t: "User-Agent Switcher", u: "https://chrome.google.com/webstore/detail/user-agent-switcher-for-c/djflhoibgkdhkhhcedjiklpkjnoahfmg" },
+    { t: "Click&Clean", u: "https://chrome.google.com/webstore/detail/clickclean/ghgabhipcejejjmhhchfonmamedcbeod" },
+    { t: "Instagram for Chrome", u: "https://chrome.google.com/webstore/detail/instagram-for-chrome/opnbmdkdflhjiclaoiiifmheknpccalb" },
+    { t: "Picasa原图", u: "https://chrome.google.com/webstore/detail/view-original-size-image/nkkdbkckhkoiahnjhakihonekfhconan" },
+    { t: "Double Click Closes", u: "https://chrome.google.com/webstore/detail/double-click-closes-tab/megplcpdkmjjoondippkedoaidkeikcm" },
+    { t: "Clickable Links", u: "https://chrome.google.com/webstore/detail/clickable-links/mblbciejcodpealifnhfjbdlkedplodp" },
+    { t: "HTTPS Everywhere", u: "https://chrome.google.com/webstore/detail/https-everywhere/gcbommkclmclpchllfjekcdonpmejbdp" },
+    { t: "Downloads扩展", u: "https://chrome.google.com/webstore/detail/downloads/ngbcgifdaopbfflfhbcfeomijfbbcadi" },
+    { t: "Video Download", u: "https://chrome.google.com/webstore/detail/video-download/dacoiknafinklohdbidcejfbpokabaic" },
+    { t: "FVD Downloader", u: "https://chrome.google.com/webstore/detail/fvd-downloader/lfmhcpmkbdkbgbmkjoiopeeegenkdikp" },
+    { t: "64 Pixels", u: "http://64px.com/" },
+    { t: "64像素截图", u: "http://64px.com/webpage-screenshot/bdfnieppndfdhcgbmhfdlgdjegclkomk/install" },
+    { t: "IOS7 New Tab", u: "https://chrome.google.com/webstore/detail/ios-7-new-tab-page/nhbfhddhlcdaijmhfngbpihbhnbhjhgj" },
+    { t: "Speed Dial 2", u: "https://chrome.google.com/webstore/detail/speed-dial-2/jpfpebmajhhopeonhlcgidhclcccjcik" },
+    { t: "Instagram Plus", u: "https://chrome.google.com/webstore/detail/instagram-for-chrome-plus/lengmnbafiinbbhoempdahogkbjbfmla" },
+    { t: "Awesome New Tab", u: "https://chrome.google.com/webstore/detail/awesome-new-tab-page/mgmiemnjjchgkmgbeljfocdjjnpjnmcg" },
+    { t: "Foxtab Speed Dial", u: "https://chrome.google.com/webstore/detail/foxtab-speed-dial/dchmpbaclbiioedakpcldenooikekokm" },
+    { t: "new metroTab", u: "https://chrome.google.com/webstore/detail/new-metrotab/oogmkbpkoblajkomflhkkdmbfggdmefd" },
+    { t: "Fastesttube", u: "http://kwizzu.com/" },
+    { t: "平滑手势", u: "https://chrome.google.com/webstore/detail/smooth-gestures/lfkgmnnajiljnolcgolmmgnecgldgeld" },
+    { t: "Google网页截图", u: "https://chrome.google.com/webstore/detail/screen-capture-by-google/cpngackimfmofbokmjmljamhdncknpmg" },
+    { t: "Chrome YT Downloader", u: "http://mandel-design.xf.cz/Chrome-Youtube-Downloader/" },
+    { t: "Pig Toolbox", u: "https://chrome.google.com/webstore/detail/pig-toolbox-super-gesture/oiplkfaidhjklglajdpfehoagkmlcakh" },
+    { t: "Magic Actions YT", u: "https://chrome.google.com/webstore/detail/magic-actions-for-youtube/abjcfabbhafbcdfjoecdgepllmpfceif" },
+    { t: "Easy Video DL", u: "https://chrome.google.com/webstore/detail/easy-video-downloader-exp/ieopjbbnpckbnjbbaeiiokafghfincdh" },
+    { t: "Chrome应用商店", u: "https://chromewebstore.google.com/" },
+    { t: "Chrome URLs", u: "chrome://chrome-urls/" },
+    { t: "扩展程序", u: "chrome://extensions/" },
+    { t: "清除浏览数据", u: "chrome://settings/clearBrowserData" },
+    { t: "chrome://flags", u: "chrome://flags/" },
+    { t: "net-internals", u: "chrome://net-internals/" }
+  ],
+  "哆啦A梦": [
+    { t: "哆啦新番社", u: "https://www.dora-video.cn/" },
+    { t: "2021新番合集", u: "https://www.dora-family.com/Resource:TV" },
+    { t: "樱花未删减", u: "http://halihali2.com/acg/2783/" },
+    { t: "机器猫吧大全", u: "https://www.dora-family.com/" }
+  ],
+  "政务生活": [
+    { t: "全国人社平台", u: "http://www.12333.gov.cn/" },
+    { t: "社保参保证明", u: "https://si.12333.gov.cn/184777.jhtml" },
+    { t: "裁判文书网", u: "https://wenshu.court.gov.cn/" },
+    { t: "原研药目录", u: "https://medicinex.net/" }
+  ]
+};
+
+function getDomain(url) {
+  try {
+    if (url.startsWith('chrome://') || url.startsWith('chrome-extension://')) return null;
+    return new URL(url).hostname;
+  } catch { return null; }
+}
+
+function faviconUrl(url) {
+  const domain = getDomain(url);
+  if (!domain) return null;
+  // Google Favicon 服务，自动识别
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+}
+
+function firstChar(title) {
+  return (title || '?').trim().charAt(0).toUpperCase();
+}
+
+function createCard(item) {
+  const a = document.createElement('a');
+  a.className = 'card';
+  a.href = item.u;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.dataset.title = item.t.toLowerCase();
+  a.dataset.url = item.u.toLowerCase();
+
+  const iconUrl = faviconUrl(item.u);
+  if (iconUrl) {
+    const img = document.createElement('img');
+    img.src = iconUrl;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.onerror = function () {
+      this.replaceWith(Object.assign(document.createElement('div'), {
+        className: 'fallback',
+        textContent: firstChar(item.t)
+      }));
     };
+    a.appendChild(img);
+  } else {
+    const fb = document.createElement('div');
+    fb.className = 'fallback';
+    fb.textContent = firstChar(item.t);
+    a.appendChild(fb);
+  }
 
-    const tabsEl = document.getElementById('tabs');
-    const panelsEl = document.getElementById('panels');
-    const searchEl = document.getElementById('search');
-    const categories = Object.keys(data);
+  const title = document.createElement('div');
+  title.className = 'title';
+  title.textContent = item.t;
+  a.appendChild(title);
 
-    function render() {
-      tabsEl.innerHTML = '';
-      panelsEl.innerHTML = '';
-      categories.forEach((cat, i) => {
-        const tab = document.createElement('button');
-        tab.className = 'tab' + (i === 0 ? ' active' : '');
-        tab.textContent = cat;
-        tab.dataset.cat = cat;
-        tab.onclick = () => switchTab(cat);
-        tabsEl.appendChild(tab);
+  return a;
+}
 
-        const panel = document.createElement('div');
-        panel.className = 'panel' + (i === 0 ? ' active' : '');
-        panel.id = 'panel-' + cat;
-        panel.innerHTML = `<div class="grid">${data[cat].map(item => `
-          <a class="card" href="${item.u}" target="_blank" rel="noopener" data-text="${item.t} ${item.d}">
-            <div class="title">${item.t}</div>
-            <div class="desc">${item.d}</div>
-          </a>`).join('')}</div>`;
-        panelsEl.appendChild(panel);
-      });
+function render() {
+  const tabsEl = document.getElementById('tabs');
+  const panelsEl = document.getElementById('panels');
+  tabsEl.innerHTML = '';
+  panelsEl.innerHTML = '';
+
+  const cats = Object.keys(data);
+  cats.forEach((cat, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (i === 0 ? ' active' : '');
+    btn.textContent = cat + ' (' + data[cat].length + ')';
+    btn.dataset.cat = cat;
+    btn.onclick = () => switchTab(cat);
+    tabsEl.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'panel' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + cat;
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    data[cat].forEach(item => grid.appendChild(createCard(item)));
+    panel.appendChild(grid);
+    panelsEl.appendChild(panel);
+  });
+}
+
+function switchTab(cat) {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.cat === cat);
+  });
+  document.querySelectorAll('.panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + cat);
+  });
+  // 切换分类时清空搜索或保持过滤
+  filterCards(document.getElementById('search').value);
+}
+
+function filterCards(q) {
+  q = (q || '').trim().toLowerCase();
+  const activePanel = document.querySelector('.panel.active');
+  if (!activePanel) return;
+  let visible = 0;
+  activePanel.querySelectorAll('.card').forEach(card => {
+    const match = !q ||
+      card.dataset.title.includes(q) ||
+      card.dataset.url.includes(q);
+    card.style.display = match ? '' : 'none';
+    if (match) visible++;
+  });
+  let empty = activePanel.querySelector('.empty');
+  if (visible === 0) {
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = '没有匹配的书签';
+      activePanel.appendChild(empty);
     }
+  } else if (empty) {
+    empty.remove();
+  }
+}
 
-    function switchTab(cat) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.cat === cat));
-      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + cat));
-      filterCards(searchEl.value);
-    }
+document.getElementById('search').addEventListener('input', e => {
+  filterCards(e.target.value);
+});
 
-    function filterCards(q) {
-      q = (q || '').trim().toLowerCase();
-      document.querySelectorAll('.panel.active .card').forEach(card => {
-        const hit = !q || card.dataset.text.toLowerCase().includes(q);
-        card.classList.toggle('hidden', !hit);
-      });
-    }
-
-    searchEl.addEventListener('input', e => filterCards(e.target.value));
-    render();
-  </script>
+render();
+</script>
 </body>
 </html>
