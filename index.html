@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yanyi 导航</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3a;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #6ea8fe;
+      --accent2: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #1a2332 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 1.6rem; font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .search {
+      flex: 1; min-width: 220px; max-width: 360px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px; color: var(--text);
+      outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 999px;
+      padding: 8px 14px; cursor: pointer; font-size: 0.92rem;
+      transition: .15s ease;
+    }
+    .tab:hover { color: var(--text); border-color: #3d4452; }
+    .tab.active {
+      color: #0b1020; background: linear-gradient(90deg, var(--accent), #7dd3fc);
+      border-color: transparent; font-weight: 600;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    a.card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+      transition: .15s ease;
+    }
+    a.card:hover {
+      transform: translateY(-2px);
+      border-color: #4b5568;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+    .title { font-size: 0.98rem; font-weight: 600; margin-bottom: 4px; }
+    .desc { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    footer {
+      margin-top: 36px; text-align: center; color: var(--muted); font-size: 0.85rem;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Yanyi 导航</h1>
+      <input class="search" id="search" type="search" placeholder="搜索书签..." />
+    </header>
+
+    <div class="tabs" id="tabs"></div>
+    <div id="panels"></div>
+
+    <footer>自定义导航 · 可直接部署到 GitHub Pages</footer>
+  </div>
+
+  <script>
+    // ========== 在这里维护你的书签 ==========
+    const data = {
+      "常用": [
+        { t: "网易云音乐", u: "https://music.163.com/", d: "音乐" },
+        { t: "Twitter / X", u: "https://twitter.com/home", d: "社交" },
+        { t: "Facebook", u: "https://www.facebook.com/", d: "社交" },
+        { t: "Instagram", u: "https://www.instagram.com/", d: "社交" },
+        { t: "Bilibili", u: "https://www.bilibili.com/", d: "视频" },
+        { t: "GitHub", u: "https://github.com/", d: "代码托管" },
+        { t: "坚果云", u: "https://www.jianguoyun.com/#/", d: "云盘" },
+        { t: "蓝奏云", u: "https://up.woozooo.com/", d: "网盘" },
+        { t: "123云盘", u: "https://www.123pan.com/", d: "网盘" },
+        { t: "DuckDuckGo", u: "https://duckduckgo.com/", d: "搜索" },
+        { t: "QQ邮箱", u: "https://mail.qq.com/", d: "邮箱" },
+        { t: "抖音", u: "https://www.douyin.com/discover", d: "短视频" }
+      ],
+      "翻墙": [
+        { t: "长风分享", u: "https://www.cfmem.com/search/label/free", d: "免费节点" },
+        { t: "NodeFree", u: "https://nodefree.org/t/vmess", d: "VMess节点" },
+        { t: "米贝分享", u: "https://www.mibei77.com/", d: "每日节点" },
+        { t: "1.1.1.1", u: "https://one.one.one.one/zh-Hans/", d: "Cloudflare WARP" },
+        { t: "免费配置合集", u: "https://hidashimora.github.io/free-vpn-anti-rkn/", d: "配置分享" },
+        { t: "VPN仓库", u: "https://github.com/yueyeheimang/vpn", d: "GitHub资源" },
+        { t: "华润赢", u: "https://huarun.win/", d: "翻墙应用与协议" }
+      ],
+      "AI工具": [
+        { t: "Manus", u: "https://manus.im/app", d: "AI 应用" },
+        { t: "VibeX", u: "https://vibex.runninghub.cn/", d: "一句话生成" },
+        { t: "Arena", u: "https://arena.ai/", d: "模型竞技场" },
+        { t: "Venice AI", u: "https://venice.ai/chat/agent", d: "隐私 AI" },
+        { t: "There's An AI For That", u: "https://theresanaiforthat.com/", d: "AI导航" },
+        { t: "免费无审查模型", u: "https://uncensored-ai-free.pages.dev/", d: "模型列表" },
+        { t: "HackLLM", u: "https://www.hackllm.biz/freellm", d: "免费 LLM" },
+        { t: "Imagifly", u: "https://imagifly.net/zh", d: "AI 生图/视频" },
+        { t: "Raphael AI", u: "https://raphael.app/zh", d: "免费生图" },
+        { t: "AI 千里目", u: "https://aifreenav.pages.dev/", d: "AI导航" },
+        { t: "Today AI", u: "https://today.ai/today", d: "AI 日报" },
+        { t: "ConvertHub", u: "https://converthub.com/", d: "文件转换" }
+      ],
+      "影视娱乐": [
+        { t: "ZIP0 影视", u: "https://zip0.com/", d: "在线影视搜索" },
+        { t: "海阔/新方圆", u: "https://haikuo.lanzouq.com/u/GoldRiver", d: "资源" },
+        { t: "怀旧游戏厅", u: "https://ucg999.com/zh-CN/PRO", d: "FC/GBA 在线" },
+        { t: "红色警戒2网页版", u: "https://ra2.games/", d: "即时战略" },
+        { t: "红色井界", u: "https://www.ra2web.com/", d: "红警网页" },
+        { t: "TvBox 资源", u: "https://zoo.ink/tvbox.html", d: "接口合集" },
+        { t: "FMHY", u: "https://fmhy.net/", d: "免费资源导航" },
+        { t: "泡椒音乐", u: "https://pjmp3.de/", d: "音乐" },
+        { t: "1Music", u: "https://1music.cc/zh-CN", d: "无损下载" },
+        { t: "无损音乐", u: "https://flac.music.hi.cn/", d: "FLAC" }
+      ],
+      "学习SEO": [
+        { t: "谷歌SEO入门", u: "https://zhuanlan.zhihu.com/p/391844443", d: "70个技巧" },
+        { t: "鸭老师SEO", u: "https://www.ylsseo.com/google-seo/", d: "系统教程" },
+        { t: "如何做好谷歌SEO", u: "https://kiwimore.com/google-seo-way/", d: "实战" },
+        { t: "Ahrefs教程", u: "https://www.yundianseo.com/ahrefs/", d: "工具" },
+        { t: "AlsoAsked", u: "https://alsoasked.com/", d: "关键词问题" },
+        { t: "AnswerThePublic", u: "https://answerthepublic.com/", d: "内容灵感" },
+        { t: "Keyword Sheeter", u: "https://keywordsheeter.com/", d: "关键词" },
+        { t: "HTML+CSS教程", u: "https://www.bilibili.com/video/BV1p84y1P7Z5/", d: "前端入门" },
+        { t: "在线HTML运行", u: "https://html.kutool.com/", d: "IDE" },
+        { t: "GTM基础教程", u: "https://xn--5hq58jg23b.com/google-tag-manager%E5%AE%89%E8%A3%85%E9%83%A8%E7%BD%B2%E5%9F%BA%E7%A1%80%E6%95%99%E7%A8%8B/", d: "标签管理" }
+      ],
+      "赚钱工作": [
+        { t: "Shopify DE", u: "https://admin.shopify.com/store/em-smart-de-official/", d: "店铺后台" },
+        { t: "Shopify US", u: "https://admin.shopify.com/store/d31498-4/", d: "店铺后台" },
+        { t: "Shopify EU", u: "https://admin.shopify.com/store/em-smart-eu/", d: "店铺后台" },
+        { t: "Shopify UK", u: "https://admin.shopify.com/store/em-smart-uk-official/", d: "店铺后台" },
+        { t: "PayPal", u: "https://www.paypal.com/myaccount/summary", d: "收款" },
+        { t: "Payoneer", u: "https://myaccount.payoneer.com/ma/settings", d: "收款" },
+        { t: "领动 Leadong", u: "https://www.leadongshop.com/login.html", d: "独立站" },
+        { t: "宝塔面板论坛", u: "https://www.bt.cn/bbs/portal.php", d: "服务器" },
+        { t: "EM社区", u: "https://community.em-smart.com/", d: "社区" },
+        { t: "Discourse", u: "https://discussion.em-smart.com/", d: "论坛" },
+        { t: "Supabase", u: "https://supabase.com/dashboard/org/mvnlzfbvhieybyzkuggz", d: "后端" },
+        { t: "Figma 独立站", u: "https://www.figma.com/", d: "设计" }
+      ],
+      "开发工具": [
+        { t: "GitHub", u: "https://github.com/", d: "代码" },
+        { t: "Puter Office", u: "https://office.puter.com/zh/", d: "在线办公" },
+        { t: "网页版 PS", u: "https://ps.puter.com/", d: "修图" },
+        { t: "iLovePDF", u: "https://www.ilovepdf.com/zh-cn", d: "PDF工具" },
+        { t: "PDFuck", u: "https://pdfuck.com/zh", d: "PDF在线" },
+        { t: "Quicker", u: "https://getquicker.net/", d: "效率工具" },
+        { t: "网络记事本", u: "http://www.xnote.cn/", d: "便签" },
+        { t: "时间计算器", u: "https://shijianjisuanqi.3gifs.com/", d: "工具" },
+        { t: "测速网", u: "https://www.speedtest.im/", d: "网速" },
+        { t: "网页安卓模拟器", u: "https://wasmdroid.dev/", d: "模拟器" }
+      ],
+      "Chrome扩展": [
+        { t: "AdBlock", u: "https://chrome.google.com/webstore/detail/adblock/gighmmpiobklfepjocnamgkkbiglidom", d: "广告屏蔽" },
+        { t: "Proxy SwitchySharp", u: "https://chrome.google.com/webstore/detail/proxy-switchysharp/dpplabbmogkhghncfbfdeeokoefdjegm", d: "代理切换" },
+        { t: "Tampermonkey", u: "https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo", d: "脚本管理" },
+        { t: "Speed Dial FVD", u: "https://chrome.google.com/webstore/detail/speed-dial-fvd-new-tab-pa/llaficoajjainaijghjlofdfmbjpebpa", d: "新标签页" },
+        { t: "超级拖曳", u: "https://chrome.google.com/webstore/detail/drag-and-go/jaikcnhlohebodlpkmjepipngegjbfpg", d: "手势/拖拽" },
+        { t: "Chrome 应用商店", u: "https://chromewebstore.google.com/", d: "扩展市场" }
+      ]
+    };
+
+    const tabsEl = document.getElementById('tabs');
+    const panelsEl = document.getElementById('panels');
+    const searchEl = document.getElementById('search');
+    const categories = Object.keys(data);
+
+    function render() {
+      tabsEl.innerHTML = '';
+      panelsEl.innerHTML = '';
+      categories.forEach((cat, i) => {
+        const tab = document.createElement('button');
+        tab.className = 'tab' + (i === 0 ? ' active' : '');
+        tab.textContent = cat;
+        tab.dataset.cat = cat;
+        tab.onclick = () => switchTab(cat);
+        tabsEl.appendChild(tab);
+
+        const panel = document.createElement('div');
+        panel.className = 'panel' + (i === 0 ? ' active' : '');
+        panel.id = 'panel-' + cat;
+        panel.innerHTML = `<div class="grid">${data[cat].map(item => `
+          <a class="card" href="${item.u}" target="_blank" rel="noopener" data-text="${item.t} ${item.d}">
+            <div class="title">${item.t}</div>
+            <div class="desc">${item.d}</div>
+          </a>`).join('')}</div>`;
+        panelsEl.appendChild(panel);
+      });
+    }
+
+    function switchTab(cat) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.cat === cat));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + cat));
+      filterCards(searchEl.value);
+    }
+
+    function filterCards(q) {
+      q = (q || '').trim().toLowerCase();
+      document.querySelectorAll('.panel.active .card').forEach(card => {
+        const hit = !q || card.dataset.text.toLowerCase().includes(q);
+        card.classList.toggle('hidden', !hit);
+      });
+    }
+
+    searchEl.addEventListener('input', e => filterCards(e.target.value));
+    render();
+  </script>
+</body>
+</html>
